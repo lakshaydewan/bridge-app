@@ -32,7 +32,7 @@ const HomePage = () => {
 
         console.log("SESSION:-", session);
 
-        const res = await fetch(`https://yourdomain.com/api/tokens/${key}`, {
+        const res = await fetch(`/api/tokens/${key}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(session)
@@ -46,7 +46,7 @@ const HomePage = () => {
         setStatus('✅ Login complete! Please return to the app.')
       } catch (err) {
         console.error(err)
-        setStatus('Error: Unexpected issue occurred')
+        setStatus(`Error: Unexpected issue occurred: ${err}`)
       }
     }
 
