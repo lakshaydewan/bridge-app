@@ -1,3 +1,4 @@
+'use client'
 import React, { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
@@ -7,7 +8,7 @@ const supabase = createClient(
 )
 
 const HomePage = () => {
-  
+
   const [status, setStatus] = useState('Processing login...')
 
   useEffect(() => {

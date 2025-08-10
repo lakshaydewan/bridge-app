@@ -1,23 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+// Define the session data structure
+interface SessionData {
+  access_token: string
+  refresh_token: string
+  user?: {
+    id: string
+    email?: string
+  }
+  [key: string]: unknown
+}
+
 // In-memory store (resets when server restarts)
-const tokens: Record<string, any> = {}
+const tokens: Record<string, SessionData> = {}
 
 // POST /api/tokens/:key
 // Body: { access_token, refresh_token, ... }
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { key: string } }
-) {
+export async function POST(req: NextRequest) {
   try {
-    const key = params.key
-    const body = await req.json()
+    // Extract key from URL path
+    const pathname = req.nextUrl.pathname
+    const key = pathname.split('/').pop()
 
     if (!key || typeof key !== 'string') {
       return NextResponse.json({ error: 'Invalid key' }, { status: 400 })
     }
 
+    const body = await req.json()
     tokens[key] = body
 
     console.log(`Stored tokens for key=${key}`)
@@ -30,12 +40,15 @@ export async function POST(
 
 // GET /api/tokens/:key
 // Returns tokens and deletes them from store
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { key: string } }
-) {
+export async function GET(req: NextRequest) {
   try {
-    const key = params.key
+    // Extract key from URL path
+    const pathname = req.nextUrl.pathname
+    const key = pathname.split('/').pop()
+
+    if (!key || typeof key !== 'string') {
+      return NextResponse.json({ error: 'Invalid key' }, { status: 400 })
+    }
 
     if (!tokens[key]) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
